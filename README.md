@@ -29,9 +29,9 @@ Zero-dependency onboarding. Change `provider` in `prisma/schema.prisma` to `post
 
 ```bash
 npm install
-cp .env.example .env.local
-# dev secret — fine for localhost
-echo 'NEXTAUTH_SECRET="dev-secret-'$(openssl rand -hex 16)'"' >> .env.local
+cp .env.example .env            # Prisma reads .env
+cp .env.example .env.local      # Next.js reads .env.local
+echo 'NEXTAUTH_SECRET="dev-'$(openssl rand -hex 16)'"' >> .env.local
 
 npx prisma db push
 npm run db:seed
@@ -70,17 +70,20 @@ Everything above is real persistence. No fake buttons.
 
 | Module | Status |
 |---|---|
-| Identity & profiles | shipped |
+| Identity & profiles (with editable Settings) | shipped |
 | Follow graph | shipped |
-| Posts, likes, bookmarks, comments | shipped |
-| Communities (create, join, post into) | shipped |
+| Posts, likes, bookmarks, comments (threaded) | shipped |
+| Communities (create, join, leave, post into) | shipped |
 | Personalised home feed | shipped (v0 ranker; vectors/ML later) |
-| Explore & search | basic |
-| Notifications | model shipped; UI basic |
-| Messaging | model shipped; UI pending |
-| Squad Finder | model shipped; UI pending |
-| Admin panel | pending |
-| Moderation / reports / blocks | models + endpoints pending |
+| Explore & search (users, communities, games, posts) | shipped |
+| Game pages | shipped |
+| Game Moments (media grid) | shipped |
+| Notifications (+ unread badge, polling) | shipped |
+| Messaging (1:1 with polling; WebSocket upgrade next) | shipped |
+| Squad Finder (list + create requests) | shipped |
+| Admin panel (role-gated) | shipped |
+| Reports endpoint | shipped |
+| Blocks model | shipped (UI pending) |
 | Media pipeline (R2 + Stream/Mux) | integration points stubbed |
 
 ---

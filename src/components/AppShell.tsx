@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Compass, Users, Clapperboard, Users2, MessageCircle, Bell, User, Search, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Home, Compass, Users, Clapperboard, Users2, MessageCircle, Bell, Search, LogOut } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/Card";
@@ -21,6 +22,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
+  const [unread, setUnread] = useState<{ notifications: number; messages: number }>({ notifications: 0, messages: 0 });
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    const tick = async () => {
+      try {
+        const r = await fetch("/api/me/unread", { cache: "no-store" });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (active) setUnread(j);
+      } catch {}
+    };
+    tick();
+    const t = setInterval(tick, 20_000);
+    return () => { active = false; clearInterval(t); };
+  }, [user]);
 
   return (
     <div className="min-h-screen flex">
@@ -32,6 +50,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav className="flex flex-col gap-1">
           {nav.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || pathname.startsWith(href + "/");
+            const badge =
+              href === "/notifications" ? unread.notifications :
+              href === "/messages" ? unread.messages : 0;
             return (
               <Link
                 key={href}
@@ -42,7 +63,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               >
                 <Icon size={18} />
-                <span>{label}</span>
+                <span className="flex-1">{label}</span>
+                {badge > 0 && (
+                  <span className="rounded-full bg-accent text-white text-[10px] px-1.5 py-0.5 font-medium">
+                    {badge > 99 ? "99+" : badge}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -92,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile bottom nav */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-border-subtle">
         <div className="grid grid-cols-5 h-14">
-          {nav.slice(0, 2).concat([{ href: "/compose", label: "Create", icon: ClapperboardPlus }]).concat(nav.slice(2, 4)).map(({ href, label, icon: Icon }) => {
+          {mobileNav.map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
               <Link key={href} href={href} className={cn("flex flex-col items-center justify-center gap-1 text-xs", active ? "text-accent" : "text-fg-muted")}>
@@ -107,6 +133,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+const mobileNav = [
+  { href: "/home", label: "Home", icon: Home },
+  { href: "/explore", label: "Explore", icon: Compass },
+  { href: "/compose", label: "Create", icon: Clapperboard },
+  { href: "/communities", label: "Groups", icon: Users },
+  { href: "/me", label: "Profile", icon: Users2 },
+];
+
 function SearchBar() {
   return (
     <form action="/explore" method="get" className="relative">
@@ -120,7 +154,3 @@ function SearchBar() {
   );
 }
 
-// placeholder for the mobile "create" button
-function ClapperboardPlus(props: { size?: number; className?: string }) {
-  return <Clapperboard {...props} />;
-}
