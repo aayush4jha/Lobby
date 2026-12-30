@@ -8,6 +8,7 @@ out
 *.db-journal
 prisma/dev.db
 prisma/migrations/dev/
+tsconfig.tsbuildinfo
 .DS_Store
 .vscode
 .idea
