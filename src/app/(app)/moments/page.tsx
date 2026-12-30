@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { currentUser } from "@/lib/session";
+import { MomentsGrid } from "./MomentsGrid";
+import { themeFor } from "@/lib/gameThemes";
 
 export const dynamic = "force-dynamic";
 
@@ -9,39 +11,37 @@ export default async function MomentsPage() {
   const posts = await prisma.post.findMany({
     where: { visibility: "public", mediaUrl: { not: null } },
     orderBy: { createdAt: "desc" },
-    take: 48,
+    take: 60,
     include: { author: { include: { profile: true } }, game: true, _count: { select: { likes: true, comments: true } } },
   });
 
+  const moments = posts.map(p => ({
+    id: p.id,
+    mediaUrl: p.mediaUrl!,
+    mediaType: p.mediaType ?? "image",
+    author: p.author.profile?.displayName ?? p.author.username,
+    username: p.author.username,
+    avatar: p.author.profile?.avatarUrl ?? null,
+    likes: p._count.likes,
+    comments: p._count.comments,
+    game: p.game ? { slug: p.game.slug, title: p.game.title, accent: themeFor(p.game.slug)?.accent ?? "#7C5CFF" } : null,
+  }));
+
   return (
     <div className="pb-20 lg:pb-6 space-y-6">
-      <header className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold">Game Moments</h1>
-        <div className="text-sm text-fg-muted">Clips, screenshots, memes</div>
+      <header>
+        <div className="text-xs font-mono uppercase tracking-widest text-accent">// Game Moments</div>
+        <div className="flex items-end justify-between">
+          <h1 className="font-display text-3xl font-black mt-1">Clips. Screenshots. Memes.</h1>
+          <div className="text-sm text-fg-muted">{moments.length} in rotation</div>
+        </div>
       </header>
 
-      {posts.length === 0 ? (
+      {moments.length === 0 ? (
         <div className="rounded-2xl bg-bg-card hairline shadow-card p-10 text-center text-fg-muted">
           No moments yet. {me ? "Share the first one from your feed." : "Sign in and share one."}
         </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {posts.map(p => (
-            <Link key={p.id} href={`/p/${p.id}`} className="relative group rounded-xl overflow-hidden hairline block">
-              {p.mediaType === "video" ? (
-                <video src={p.mediaUrl!} className="w-full aspect-square object-cover" muted />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.mediaUrl!} alt="" className="w-full aspect-square object-cover" />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-2">
-                <div className="text-xs font-medium truncate">{p.author.profile?.displayName ?? p.author.username}</div>
-                <div className="text-[10px] text-fg-dim">♥ {p._count.likes} · 💬 {p._count.comments}</div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
+      ) : <MomentsGrid items={moments} />}
     </div>
   );
 }

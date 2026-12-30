@@ -31,11 +31,12 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-hero-radial">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-hero-radial relative">
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(124,92,255,0.14) 1px, transparent 0)", backgroundSize: "24px 24px", maskImage: "radial-gradient(ellipse 60% 50% at 50% 30%, black, transparent 80%)" }} />
+      <div className="w-full max-w-md relative">
         <Link href="/" className="flex items-center gap-2 mb-8 justify-center">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-accent to-success shadow-glow" />
-          <span className="font-display text-xl font-bold tracking-tight">Lobby</span>
+          <div className="h-8 w-8 rounded-md bg-gradient-to-br from-[#7C5CFF] via-[#ff4655] to-[#2BD4A6] shadow-glow" />
+          <span className="font-display text-xl font-black tracking-tight">LOBBY</span>
         </Link>
         <div className="rounded-2xl bg-bg-card hairline shadow-card p-6">
           <h1 className="font-display text-2xl font-bold">Welcome back</h1>

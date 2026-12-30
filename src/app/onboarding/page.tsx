@@ -15,11 +15,12 @@ export default async function OnboardingPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-hero-radial py-10 px-6">
-      <div className="max-w-2xl mx-auto">
+    <div className="min-h-screen bg-hero-radial py-10 px-6 relative">
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(124,92,255,0.14) 1px, transparent 0)", backgroundSize: "24px 24px", maskImage: "radial-gradient(ellipse 60% 50% at 50% 30%, black, transparent 80%)" }} />
+      <div className="max-w-3xl mx-auto relative">
         <div className="flex items-center gap-2 mb-8">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-accent to-success shadow-glow" />
-          <span className="font-display text-xl font-bold tracking-tight">Lobby</span>
+          <div className="h-8 w-8 rounded-md bg-gradient-to-br from-[#7C5CFF] via-[#ff4655] to-[#2BD4A6] shadow-glow" />
+          <span className="font-display text-xl font-black tracking-tight">LOBBY</span>
         </div>
         <OnboardingForm games={games} platforms={platforms} interests={interests} />
       </div>

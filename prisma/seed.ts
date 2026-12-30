@@ -1,27 +1,9 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { GAME_THEMES, diceBearAvatar } from "../src/lib/gameThemes";
 
 const prisma = new PrismaClient();
-
-const GAMES = [
-  { slug: "valorant", title: "Valorant", genres: "FPS,Tactical", platforms: "pc", coverUrl: "https://picsum.photos/seed/valorant/800/450" },
-  { slug: "league-of-legends", title: "League of Legends", genres: "MOBA", platforms: "pc", coverUrl: "https://picsum.photos/seed/lol/800/450" },
-  { slug: "fortnite", title: "Fortnite", genres: "Battle Royale,Shooter", platforms: "pc,ps5,xbox,switch,mobile", coverUrl: "https://picsum.photos/seed/fortnite/800/450" },
-  { slug: "csgo", title: "Counter-Strike 2", genres: "FPS,Tactical", platforms: "pc", coverUrl: "https://picsum.photos/seed/cs2/800/450" },
-  { slug: "elden-ring", title: "Elden Ring", genres: "RPG,Soulslike", platforms: "pc,ps5,xbox", coverUrl: "https://picsum.photos/seed/eldenring/800/450" },
-  { slug: "minecraft", title: "Minecraft", genres: "Sandbox,Survival", platforms: "pc,ps5,xbox,switch,mobile", coverUrl: "https://picsum.photos/seed/minecraft/800/450" },
-  { slug: "apex-legends", title: "Apex Legends", genres: "Battle Royale,FPS", platforms: "pc,ps5,xbox,switch,mobile", coverUrl: "https://picsum.photos/seed/apex/800/450" },
-  { slug: "genshin-impact", title: "Genshin Impact", genres: "ARPG,Gacha", platforms: "pc,ps5,mobile", coverUrl: "https://picsum.photos/seed/genshin/800/450" },
-  { slug: "cyberpunk-2077", title: "Cyberpunk 2077", genres: "RPG,Open World", platforms: "pc,ps5,xbox", coverUrl: "https://picsum.photos/seed/cyberpunk/800/450" },
-  { slug: "dota-2", title: "Dota 2", genres: "MOBA", platforms: "pc", coverUrl: "https://picsum.photos/seed/dota/800/450" },
-  { slug: "rocket-league", title: "Rocket League", genres: "Sports", platforms: "pc,ps5,xbox,switch", coverUrl: "https://picsum.photos/seed/rl/800/450" },
-  { slug: "overwatch-2", title: "Overwatch 2", genres: "FPS,Hero Shooter", platforms: "pc,ps5,xbox,switch", coverUrl: "https://picsum.photos/seed/ow2/800/450" },
-  { slug: "pubg", title: "PUBG: Battlegrounds", genres: "Battle Royale", platforms: "pc,ps5,xbox,mobile", coverUrl: "https://picsum.photos/seed/pubg/800/450" },
-  { slug: "bgmi", title: "BGMI", genres: "Battle Royale", platforms: "mobile", coverUrl: "https://picsum.photos/seed/bgmi/800/450" },
-  { slug: "gta-v", title: "GTA V", genres: "Open World,Action", platforms: "pc,ps5,xbox", coverUrl: "https://picsum.photos/seed/gtav/800/450" },
-  { slug: "the-witcher-3", title: "The Witcher 3", genres: "RPG,Open World", platforms: "pc,ps5,xbox,switch", coverUrl: "https://picsum.photos/seed/witcher/800/450" },
-];
 
 const PLATFORMS = [
   { slug: "pc", name: "PC" },
@@ -48,8 +30,25 @@ const INTERESTS = [
 
 async function main() {
   console.log("Seeding games...");
-  for (const g of GAMES) {
-    await prisma.game.upsert({ where: { slug: g.slug }, update: {}, create: g });
+  for (const g of GAME_THEMES) {
+    await prisma.game.upsert({
+      where: { slug: g.slug },
+      update: {
+        title: g.title,
+        coverUrl: g.cover || null,
+        description: g.tagline,
+        genres: g.genres,
+        platforms: g.platforms,
+      },
+      create: {
+        slug: g.slug,
+        title: g.title,
+        coverUrl: g.cover || null,
+        description: g.tagline,
+        genres: g.genres,
+        platforms: g.platforms,
+      },
+    });
   }
 
   console.log("Seeding platforms...");
@@ -64,10 +63,12 @@ async function main() {
 
   console.log("Seeding demo users...");
   const demoUsers = [
-    { email: "nova@lobby.dev", username: "nova", displayName: "Nova Reyes", bio: "Ranked radiant · Valorant content", games: ["valorant", "apex-legends"] },
-    { email: "kaito@lobby.dev", username: "kaito", displayName: "Kaito", bio: "Elden Ring lore nerd. No-hit runs.", games: ["elden-ring", "the-witcher-3"] },
-    { email: "zed@lobby.dev", username: "zed", displayName: "Zed", bio: "Dota 2 pubs, coaching DM open.", games: ["dota-2", "league-of-legends"] },
-    { email: "mira@lobby.dev", username: "mira", displayName: "Mira", bio: "Streams indie games. Cozy only.", games: ["minecraft", "genshin-impact"] },
+    { email: "nova@lobby.dev", username: "nova", displayName: "Nova Reyes", bio: "Radiant Valorant · tactical content · currently on patch grind.", games: ["valorant", "apex-legends", "counter-strike-2"], style: "adventurer" as const },
+    { email: "kaito@lobby.dev", username: "kaito", displayName: "Kaito", bio: "Elden Ring no-hit runs · FromSoft lore · slow combat is real combat.", games: ["elden-ring", "the-witcher-3", "baldurs-gate-3"], style: "notionists-neutral" as const },
+    { email: "zed@lobby.dev", username: "zed", displayName: "Zed", bio: "Dota 2 pubs · Immortal · coaching DM open.", games: ["dota-2", "league-of-legends"], style: "bottts-neutral" as const },
+    { email: "mira@lobby.dev", username: "mira", displayName: "Mira", bio: "Cozy streams. Stardew farms. Terraria builds. Nothing on fire.", games: ["stardew-valley", "minecraft", "hollow-knight"], style: "pixel-art" as const },
+    { email: "rook@lobby.dev", username: "rook", displayName: "Rook", bio: "Helldivers 2 · Managed Democracy enjoyer · yes I'm the one dropping on you.", games: ["helldivers-2", "palworld"], style: "adventurer-neutral" as const },
+    { email: "echo@lobby.dev", username: "echo", displayName: "Echo", bio: "GTA RP · roleplay servers · character creator forever stuck on sliders.", games: ["gta-v", "red-dead-redemption-2"], style: "adventurer" as const },
   ];
 
   for (const u of demoUsers) {
@@ -83,8 +84,8 @@ async function main() {
           create: {
             displayName: u.displayName,
             bio: u.bio,
-            avatarUrl: `https://picsum.photos/seed/${u.username}/200/200`,
-            coverUrl: `https://picsum.photos/seed/${u.username}cover/1200/400`,
+            avatarUrl: diceBearAvatar(u.username, u.style),
+            coverUrl: null,
             onboarded: true,
             audienceType: "both",
           },
@@ -107,65 +108,101 @@ async function main() {
   const owner = await prisma.user.findUnique({ where: { username: "nova" } });
   if (owner) {
     const communitiesData = [
-      { slug: "valorant-india", name: "Valorant India", description: "Everything VCT, scrims, and Indian pro scene.", game: "valorant" },
+      { slug: "valorant-india", name: "Valorant India", description: "VCT, scrims, and the Indian pro scene.", game: "valorant" },
       { slug: "elden-ring-lore", name: "Elden Ring Lore", description: "Theories, item descriptions, and the stars above.", game: "elden-ring" },
       { slug: "fps-general", name: "FPS General", description: "Aim, movement, and the eternal mouse vs controller debate.", game: null },
-      { slug: "cozy-gaming", name: "Cozy Gaming", description: "Stardew, Animal Crossing, and gentle vibes.", game: null },
+      { slug: "cozy-gaming", name: "Cozy Gaming", description: "Stardew, Hollow Knight, gentle vibes only.", game: "stardew-valley" },
+      { slug: "helldivers", name: "Helldivers HQ", description: "For Super Earth. Drop coordinates in thread.", game: "helldivers-2" },
+      { slug: "soulsborne", name: "Soulsborne", description: "FromSoft everything. Die, learn, die better.", game: "elden-ring" },
     ];
     for (const c of communitiesData) {
       const game = c.game ? await prisma.game.findUnique({ where: { slug: c.game } }) : null;
-      const community = await prisma.community.upsert({
+      await prisma.community.upsert({
         where: { slug: c.slug },
-        update: {},
+        update: {
+          name: c.name,
+          description: c.description,
+          iconUrl: null,
+          coverUrl: null,
+          gameId: game?.id ?? null,
+        },
         create: {
           slug: c.slug,
           name: c.name,
           description: c.description,
-          iconUrl: `https://picsum.photos/seed/${c.slug}icon/200/200`,
-          coverUrl: `https://picsum.photos/seed/${c.slug}cover/1200/400`,
+          iconUrl: null,
+          coverUrl: null,
           gameId: game?.id ?? null,
           ownerId: owner.id,
         },
       });
-      await prisma.communityMember.upsert({
-        where: { communityId_userId: { communityId: community.id, userId: owner.id } },
-        update: {},
-        create: { communityId: community.id, userId: owner.id },
-      });
+      const community = await prisma.community.findUnique({ where: { slug: c.slug } });
+      if (community) {
+        await prisma.communityMember.upsert({
+          where: { communityId_userId: { communityId: community.id, userId: owner.id } },
+          update: {},
+          create: { communityId: community.id, userId: owner.id },
+        });
+      }
     }
   }
 
   console.log("Seeding posts...");
-  const valorantCom = await prisma.community.findUnique({ where: { slug: "valorant-india" } });
-  const eldenCom = await prisma.community.findUnique({ where: { slug: "elden-ring-lore" } });
-  const nova = await prisma.user.findUnique({ where: { username: "nova" } });
-  const kaito = await prisma.user.findUnique({ where: { username: "kaito" } });
-  const mira = await prisma.user.findUnique({ where: { username: "mira" } });
-  const zed = await prisma.user.findUnique({ where: { username: "zed" } });
+  // Wipe prior sample posts so re-seeding doesn't duplicate
+  await prisma.post.deleteMany({ where: { author: { email: { in: demoUsers.map(u => u.email) } } } });
 
-  const valorant = await prisma.game.findUnique({ where: { slug: "valorant" } });
-  const elden = await prisma.game.findUnique({ where: { slug: "elden-ring" } });
+  const users = Object.fromEntries(
+    (await prisma.user.findMany({ where: { email: { in: demoUsers.map(u => u.email) } } })).map(u => [u.username, u])
+  );
+  const games = Object.fromEntries(
+    (await prisma.game.findMany()).map(g => [g.slug, g])
+  );
+  const communities = Object.fromEntries(
+    (await prisma.community.findMany()).map(c => [c.slug, c])
+  );
 
   const samplePosts = [
-    { authorId: nova?.id, body: "1v4 clutch on Haven split B. Still shaking.", gameId: valorant?.id, communityId: valorantCom?.id, mediaUrl: "https://picsum.photos/seed/clutch/800/450", mediaType: "image" },
-    { authorId: kaito?.id, body: "Theory: Marika and Radagon are not just two sides — they're three. Here's why.", gameId: elden?.id, communityId: eldenCom?.id },
-    { authorId: mira?.id, body: "Building a glass greenhouse for the first time in Minecraft. Advice welcome.", mediaUrl: "https://picsum.photos/seed/greenhouse/800/450", mediaType: "image" },
-    { authorId: zed?.id, body: "Turbo mode changed how I think about Dota. Fight me." },
-    { authorId: nova?.id, body: "Sleep schedule: ruined. Rank: Immortal 2. Worth it." },
+    { author: "nova", body: "1v4 clutch on Haven B. Still shaking. #valorant #clutch", game: "valorant", community: "valorant-india" },
+    { author: "nova", body: "Immortal 2 climb update: sleep schedule is cooked, aim is cooked, chat is cooked. Worth it.", game: "valorant", community: "valorant-india" },
+    { author: "kaito", body: "Theory: Marika and Radagon are not two sides — they're three. Hear me out. #eldenring #lore", game: "elden-ring", community: "elden-ring-lore" },
+    { author: "kaito", body: "No-hit Malenia on second phase. Rhythm matters more than roll iframes. Thread incoming.", game: "elden-ring", community: "soulsborne" },
+    { author: "mira", body: "Farming layout for Stardew year 3 — kegs vs preserves jars after community center. #cozy", game: "stardew-valley", community: "cozy-gaming" },
+    { author: "mira", body: "Hollow Knight White Palace cleared without charms. Pogo rhythm is everything.", game: "hollow-knight", community: "cozy-gaming" },
+    { author: "zed", body: "Turbo mode changed how I think about Dota. Fight me.", game: "dota-2", community: null },
+    { author: "zed", body: "LoL supports carry harder than ADCs now. Not an opinion, a fact pattern.", game: "league-of-legends", community: null },
+    { author: "rook", body: "Diver down on Helldive difficulty. If you see the orbital laser, it was me. For Super Earth.", game: "helldivers-2", community: "helldivers" },
+    { author: "rook", body: "Palworld + Helldivers in one week. My thumbs filed a complaint.", game: "palworld", community: null },
+    { author: "echo", body: "GTA RP server auditions tonight. Character backstory: ex-courier turned detective. Judging you.", game: "gta-v", community: null },
+    { author: "echo", body: "RDR2 photo mode is a first-person shooter for grief.", game: "red-dead-redemption-2", community: null },
   ];
 
   for (const p of samplePosts) {
-    if (!p.authorId) continue;
+    const u = users[p.author];
+    if (!u) continue;
     await prisma.post.create({
       data: {
-        authorId: p.authorId,
+        authorId: u.id,
         body: p.body,
-        gameId: p.gameId ?? null,
-        communityId: p.communityId ?? null,
-        mediaUrl: p.mediaUrl ?? null,
-        mediaType: p.mediaType ?? null,
+        gameId: p.game ? games[p.game]?.id ?? null : null,
+        communityId: p.community ? communities[p.community]?.id ?? null : null,
+        mediaUrl: p.game && games[p.game]?.coverUrl ? games[p.game].coverUrl : null,
+        mediaType: p.game && games[p.game]?.coverUrl ? "image" : null,
       },
     });
+  }
+
+  // Follow graph: everyone follows nova, kaito follows rook etc.
+  console.log("Seeding follows...");
+  const nova = users["nova"];
+  if (nova) {
+    for (const other of Object.values(users)) {
+      if (other.id === nova.id) continue;
+      await prisma.follow.upsert({
+        where: { followerId_followingId: { followerId: other.id, followingId: nova.id } },
+        update: {},
+        create: { followerId: other.id, followingId: nova.id },
+      });
+    }
   }
 
   console.log("Done.");

@@ -44,8 +44,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex">
       <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-border-subtle p-4 sticky top-0 h-screen">
         <Link href="/home" className="flex items-center gap-2 px-2 py-3 mb-4">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-accent to-success shadow-glow" />
-          <span className="font-display text-xl font-bold tracking-tight">Lobby</span>
+          <div className="h-8 w-8 rounded-md bg-gradient-to-br from-[#7C5CFF] via-[#ff4655] to-[#2BD4A6] shadow-glow" />
+          <span className="font-display text-xl font-black tracking-tight">LOBBY</span>
         </Link>
         <nav className="flex flex-col gap-1">
           {nav.map(({ href, label, icon: Icon }) => {
@@ -104,8 +104,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 glass border-b border-border-subtle">
           <div className="max-w-3xl mx-auto px-4 lg:px-8 h-14 flex items-center gap-3">
             <Link href="/home" className="lg:hidden flex items-center gap-2">
-              <div className="h-7 w-7 rounded-md bg-gradient-to-br from-accent to-success" />
-              <span className="font-display font-bold">Lobby</span>
+              <div className="h-7 w-7 rounded-md bg-gradient-to-br from-[#7C5CFF] via-[#ff4655] to-[#2BD4A6]" />
+              <span className="font-display font-black">LOBBY</span>
             </Link>
             <div className="flex-1 max-w-md mx-auto">
               <SearchBar />

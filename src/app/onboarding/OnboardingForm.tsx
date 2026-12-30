@@ -2,11 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { Check } from "lucide-react";
+import { themeFor } from "@/lib/gameThemes";
+import { GameCover, CornerBrackets } from "@/components/ui/GameCover";
 
-type Item = { id: string; title?: string; label?: string; name?: string; coverUrl?: string | null };
+type Item = { id: string; title?: string; label?: string; name?: string; slug?: string; coverUrl?: string | null };
 
 export function OnboardingForm({ games, platforms, interests }: { games: Item[]; platforms: Item[]; interests: Item[] }) {
   const router = useRouter();
@@ -74,28 +77,36 @@ export function OnboardingForm({ games, platforms, interests }: { games: Item[];
       )}
 
       {step === 2 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[480px] overflow-y-auto pr-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[520px] overflow-y-auto pr-2">
           {games.map(g => {
             const picked = pickedGames.has(g.id);
+            const theme = themeFor(g.slug ?? "");
+            const accent = theme?.accent ?? "#7C5CFF";
             return (
-              <button
+              <motion.button
                 key={g.id}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => toggle(pickedGames, setPickedGames, g.id)}
                 className={cn(
-                  "relative rounded-xl overflow-hidden hairline transition-all",
-                  picked && "ring-2 ring-accent"
+                  "relative rounded-xl overflow-hidden hairline transition-all aspect-[2/3]",
+                  picked ? "ring-2 ring-offset-2 ring-offset-bg-card" : "hover:ring-1 hover:ring-white/20"
                 )}
+                style={picked ? { ["--tw-ring-color" as string]: accent } : undefined}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.coverUrl ?? "https://picsum.photos/400/225"} alt="" className="w-full aspect-video object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                <div className="absolute bottom-2 left-2 right-2 text-left text-sm font-medium">{g.title}</div>
+                <GameCover theme={theme} variant="portrait" />
+                {!picked && <CornerBrackets color={accent} />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+                <div className="absolute bottom-2 left-2 right-2 text-left">
+                  <div className="text-[9px] font-mono uppercase tracking-widest" style={{ color: accent }}>// {theme?.genres.split(",")[0] ?? ""}</div>
+                  <div className="font-display text-sm font-black mt-0.5 leading-tight drop-shadow">{g.title}</div>
+                </div>
                 {picked && (
-                  <div className="absolute top-2 right-2 bg-accent rounded-full p-1">
+                  <div className="absolute top-2 right-2 rounded-full p-1 text-black" style={{ background: accent }}>
                     <Check size={12} />
                   </div>
                 )}
-              </button>
+              </motion.button>
             );
           })}
         </div>

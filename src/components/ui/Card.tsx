@@ -8,12 +8,13 @@ export function Card({ className, children }: { className?: string; children: Re
   );
 }
 
-export function Avatar({ src, alt, size = 40, className }: { src?: string | null; alt: string; size?: number; className?: string }) {
+export function Avatar({ src, alt, size = 40, className, ring = true }: { src?: string | null; alt: string; size?: number; className?: string; ring?: boolean }) {
   const initials = alt.split(" ").map(s => s[0]).join("").slice(0, 2).toUpperCase();
+  const base = "rounded-full object-cover bg-gradient-to-br from-accent-soft to-bg-elevated";
   if (!src) {
     return (
       <div
-        className={cn("flex items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-hover text-white font-semibold", className)}
+        className={cn("flex items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-hover text-white font-semibold", ring && "ring-1 ring-white/10", className)}
         style={{ width: size, height: size, fontSize: size * 0.4 }}
         aria-label={alt}
       >
@@ -28,7 +29,7 @@ export function Avatar({ src, alt, size = 40, className }: { src?: string | null
       alt={alt}
       width={size}
       height={size}
-      className={cn("rounded-full object-cover", className)}
+      className={cn(base, ring && "ring-1 ring-white/10", className)}
       style={{ width: size, height: size }}
     />
   );

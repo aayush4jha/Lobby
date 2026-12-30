@@ -4,8 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { currentUser } from "@/lib/session";
 import { Composer } from "@/components/Composer";
 import { PostCard, type FeedPost } from "@/components/PostCard";
-import { Avatar, Badge } from "@/components/ui/Card";
+import { Avatar } from "@/components/ui/Card";
 import { JoinButton } from "./JoinButton";
+import { GameCover, CornerBrackets, Scanlines } from "@/components/ui/GameCover";
+import { themeFor } from "@/lib/gameThemes";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,9 @@ export default async function CommunityPage({ params }: { params: { slug: string
     },
   });
   if (!c) notFound();
+
+  const theme = themeFor(c.game?.slug ?? null);
+  const accent = theme?.accent ?? "#7C5CFF";
 
   const [posts, membership, members, userGames] = await Promise.all([
     prisma.post.findMany({
@@ -38,7 +43,7 @@ export default async function CommunityPage({ params }: { params: { slug: string
     me ? prisma.communityMember.findUnique({ where: { communityId_userId: { communityId: c.id, userId: me.id } } }) : null,
     prisma.communityMember.findMany({
       where: { communityId: c.id },
-      take: 8,
+      take: 12,
       include: { user: { include: { profile: true } } },
       orderBy: { joinedAt: "asc" },
     }),
@@ -61,35 +66,46 @@ export default async function CommunityPage({ params }: { params: { slug: string
 
   return (
     <div className="pb-20 lg:pb-6 space-y-6">
-      <div className="rounded-2xl bg-bg-card hairline shadow-card overflow-hidden">
-        {c.coverUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.coverUrl} alt="" className="w-full h-36 sm:h-48 object-cover" />
-        )}
-        <div className="p-5 flex items-start gap-4">
-          {c.iconUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={c.iconUrl} alt="" className="w-16 h-16 rounded-xl object-cover -mt-12 ring-4 ring-bg-card" />
-          )}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-display text-2xl font-bold">{c.name}</h1>
-              {c.game && <Badge tone="accent">{c.game.title}</Badge>}
+      {/* Cinematic hero */}
+      <div className="relative overflow-hidden rounded-3xl hairline shadow-card">
+        <div className="relative aspect-[21/8] sm:aspect-[21/6]">
+          <GameCover theme={theme} variant="hero" />
+          <Scanlines />
+        </div>
+        <CornerBrackets color={accent} />
+        <div className="absolute inset-0 flex items-end p-5 sm:p-8">
+          <div className="flex items-end gap-4 flex-1">
+            <div className="hidden sm:block w-20 h-28 rounded-xl overflow-hidden ring-2 ring-white/20 shadow-xl shrink-0">
+              <GameCover theme={theme} variant="portrait" />
             </div>
-            <div className="text-xs text-fg-dim mt-1">c/{c.slug} · {c._count.members} members · {c._count.posts} posts</div>
-            {c.description && <p className="text-sm text-fg-muted mt-3">{c.description}</p>}
-          </div>
-          <div className="shrink-0">
-            {me ? (
-              <JoinButton slug={c.slug} joined={!!membership} isOwner={c.ownerId === me.id} />
-            ) : (
-              <Link href="/login" className="rounded-xl bg-accent text-white px-4 py-2 text-sm font-medium">Join</Link>
-            )}
+            <div className="flex-1 min-w-0">
+              <div className="text-[11px] font-mono uppercase tracking-widest" style={{ color: accent }}>
+                // Community
+              </div>
+              <h1 className="font-display text-3xl sm:text-5xl font-black mt-1 leading-[0.95]">{c.name}</h1>
+              <div className="text-xs font-mono text-fg-dim mt-2">
+                c/{c.slug} · {c._count.members} members · {c._count.posts} posts
+              </div>
+            </div>
+            <div className="shrink-0 pb-1">
+              {me ? (
+                <JoinButton slug={c.slug} joined={!!membership} isOwner={c.ownerId === me.id} />
+              ) : (
+                <Link href="/login" className="rounded-xl bg-accent text-white px-4 py-2 text-sm font-medium">Join</Link>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_260px] gap-6">
+      {c.description && (
+        <div className="rounded-2xl bg-bg-card hairline p-4">
+          <div className="text-xs font-mono uppercase tracking-widest" style={{ color: accent }}>// About</div>
+          <p className="mt-2 text-sm text-fg">{c.description}</p>
+        </div>
+      )}
+
+      <div className="grid lg:grid-cols-[1fr_280px] gap-6">
         <div className="min-w-0 space-y-4">
           {me && membership && (
             <Composer
@@ -114,8 +130,8 @@ export default async function CommunityPage({ params }: { params: { slug: string
 
         <aside className="hidden lg:block space-y-4">
           <div className="rounded-2xl bg-bg-card hairline shadow-card p-4">
-            <div className="text-sm font-semibold mb-3">Moderators</div>
-            <div className="flex items-center gap-3">
+            <div className="text-[10px] font-mono uppercase tracking-widest" style={{ color: accent }}>// Moderator</div>
+            <div className="mt-2 flex items-center gap-3">
               <Link href={`/u/${c.owner.username}`}>
                 <Avatar src={c.owner.profile?.avatarUrl ?? null} alt={c.owner.profile?.displayName ?? c.owner.username} size={36} />
               </Link>
@@ -127,12 +143,13 @@ export default async function CommunityPage({ params }: { params: { slug: string
               </div>
             </div>
           </div>
+
           <div className="rounded-2xl bg-bg-card hairline shadow-card p-4">
-            <div className="text-sm font-semibold mb-3">Members</div>
-            <div className="flex flex-wrap gap-2">
+            <div className="text-[10px] font-mono uppercase tracking-widest" style={{ color: accent }}>// Roster</div>
+            <div className="mt-3 flex flex-wrap gap-2">
               {members.map(m => (
                 <Link key={m.id} href={`/u/${m.user.username}`} title={m.user.profile?.displayName ?? m.user.username}>
-                  <Avatar src={m.user.profile?.avatarUrl ?? null} alt={m.user.profile?.displayName ?? m.user.username} size={32} />
+                  <Avatar src={m.user.profile?.avatarUrl ?? null} alt={m.user.profile?.displayName ?? m.user.username} size={30} />
                 </Link>
               ))}
             </div>

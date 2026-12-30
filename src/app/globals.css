@@ -37,3 +37,10 @@ html, body {
 
 /* Prevent layout shift on anchor scroll */
 html { scroll-behavior: smooth; }
+
+/* Hide scrollbars for horizontal rails */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* HUD monospace feel */
+.mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }

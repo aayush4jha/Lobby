@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { diceBearAvatar } from "@/lib/gameThemes";
 
 const schema = z.object({
   email: z.string().email(),
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
       profile: {
         create: {
           displayName: data.displayName,
-          avatarUrl: `https://picsum.photos/seed/${data.username}/200/200`,
+          avatarUrl: diceBearAvatar(data.username, "adventurer"),
           onboarded: false,
           audienceType: "both",
         },
