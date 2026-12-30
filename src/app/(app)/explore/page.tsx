@@ -43,7 +43,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: { q?
       include: { profile: true, _count: { select: { followers: true } } },
       take: 6,
     }),
-    prisma.game.findFirst({ where: { slug: "elden-ring" } }),
+    prisma.game.findFirst({ where: { slug: { in: ["valorant", "bgmi", "gta-v", "free-fire"] } } }),
   ]);
 
   const feed: FeedPost[] = trendingPosts.map(toFeedPost);

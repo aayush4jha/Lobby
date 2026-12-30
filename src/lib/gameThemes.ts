@@ -1,8 +1,8 @@
 /**
- * Real game artwork from Steam CDN and per-title colour themes.
- * Games not on Steam intentionally return cover="" — the UI renders a themed
- * gradient tile for those (see <GameCover /> in components), which keeps
- * the visual language premium without hotlinking fragile third-party URLs.
+ * Per-title artwork and colour theme. Steam headers (real cover art) are
+ * used for the five Steam-native titles in this list; mobile and non-Steam
+ * titles render as themed gradient + hex-pattern tiles in the game's brand
+ * colour — the <GameCover /> component does both automatically.
  *
  * steamBase(id) builds: https://shared.steamstatic.com/store_item_assets/steam/apps/{id}/
  *   header.jpg           — 460x215 wide capsule
@@ -18,11 +18,11 @@ export type GameTheme = {
   tagline: string;
   genres: string;
   platforms: string;
-  accent: string;       // hex — brand colour for UI accents on this game
-  gradient: [string, string]; // from / to hex pair for themed tiles
-  cover: string;        // vertical card art
-  hero: string;         // wide cinematic banner
-  header: string;       // smaller header image
+  accent: string;              // brand colour for UI accents
+  gradient: [string, string];  // from / to hex pair for themed tiles
+  cover: string;               // vertical card art
+  hero: string;                // wide cinematic banner
+  header: string;              // smaller header image
 };
 
 const g = (
@@ -43,29 +43,29 @@ const g = (
 });
 
 export const GAME_THEMES: GameTheme[] = [
-  g("counter-strike-2", "Counter-Strike 2", "The next chapter.", "FPS,Tactical", "pc", "#f7a500", "#1e1a17", 730),
-  g("dota-2", "Dota 2", "Are you ready?", "MOBA", "pc", "#cc2c2a", "#1a0f0a", 570),
-  g("elden-ring", "Elden Ring", "Rise, Tarnished.", "RPG,Soulslike", "pc,ps5,xbox", "#d4af37", "#0e0a05", 1245620),
-  g("cyberpunk-2077", "Cyberpunk 2077", "Wake up, Samurai.", "RPG,Open World", "pc,ps5,xbox", "#fcee09", "#1a0b1f", 1091500),
-  g("gta-v", "Grand Theft Auto V", "Welcome to Los Santos.", "Open World,Action", "pc,ps5,xbox", "#36ca2b", "#0c1a0a", 271590),
-  g("the-witcher-3", "The Witcher 3", "Wind's howling.", "RPG,Open World", "pc,ps5,xbox,switch", "#c7a676", "#120c06", 292030),
-  g("apex-legends", "Apex Legends", "Legends never die.", "Battle Royale,FPS", "pc,ps5,xbox,switch,mobile", "#da292a", "#1a0b0b", 1172470),
-  g("rocket-league", "Rocket League", "Boost. Score. Score.", "Sports", "pc,ps5,xbox,switch", "#00bfff", "#0a1626", 252950),
-  g("baldurs-gate-3", "Baldur's Gate 3", "Gather your party.", "RPG,Turn-based", "pc,ps5,xbox", "#b6362c", "#0e0806", 1086940),
-  g("stardew-valley", "Stardew Valley", "Inherit the farm.", "Simulation,Cozy", "pc,ps5,xbox,switch,mobile", "#8ad64e", "#162315", 413150),
-  g("helldivers-2", "Helldivers 2", "For Super Earth.", "Co-op,Shooter", "pc,ps5", "#ffd300", "#1a1a0a", 553850),
-  g("hades", "Hades", "There is no escape.", "Roguelike,Action", "pc,ps5,xbox,switch,mobile", "#ff5f1f", "#120606", 1145360),
-  g("hollow-knight", "Hollow Knight", "Beneath Dirtmouth.", "Metroidvania,Indie", "pc,ps5,xbox,switch", "#4cc1ff", "#060b1a", 367520),
-  g("red-dead-redemption-2", "Red Dead Redemption 2", "America, 1899.", "Open World,Action", "pc,ps5,xbox", "#bf3a2b", "#140808", 1174180),
-  g("palworld", "Palworld", "Pals with firearms.", "Open World,Survival", "pc,xbox", "#5fd0e0", "#0b1a1d", 1623730),
-  g("terraria", "Terraria", "Dig. Fight. Build.", "Sandbox,Adventure", "pc,ps5,xbox,switch,mobile", "#8cc152", "#111c0b", 105600),
-  // Non-Steam titles — themed tiles, no external art
-  g("valorant", "Valorant", "Defy the limits.", "FPS,Tactical", "pc", "#ff4655", "#0f1923", null),
-  g("minecraft", "Minecraft", "Mine. Build. Survive.", "Sandbox,Survival", "pc,ps5,xbox,switch,mobile", "#5fb91a", "#0b1a06", null),
-  g("fortnite", "Fortnite", "The Island calls.", "Battle Royale,Shooter", "pc,ps5,xbox,switch,mobile", "#9d39f6", "#1a0a2a", null),
-  g("league-of-legends", "League of Legends", "Welcome to Summoner's Rift.", "MOBA", "pc", "#c89b3c", "#0a1a2a", null),
-  g("genshin-impact", "Genshin Impact", "Step into Teyvat.", "ARPG,Gacha", "pc,ps5,mobile", "#f4c430", "#0a1a2e", null),
-  g("overwatch-2", "Overwatch 2", "Never give up.", "FPS,Hero Shooter", "pc,ps5,xbox,switch", "#f89e26", "#1a0f06", null),
+  // The India-famous and globally massive mobile-first set
+  g("bgmi",              "BGMI",                     "Rush. Clutch. Repeat.",       "Battle Royale,Mobile",          "mobile",               "#ffa500", "#1a0f03", null),
+  g("free-fire",         "Free Fire",                "Booyah.",                      "Battle Royale,Mobile",          "mobile",               "#ff4e18", "#1a0806", null),
+  g("valorant",          "Valorant",                 "Defy the limits.",             "FPS,Tactical",                  "pc",                    "#ff4655", "#0f1923", null),
+  g("gta-v",             "GTA V",                    "Welcome to Los Santos.",       "Open World,Action",             "pc,ps5,xbox,mobile",    "#36ca2b", "#0c1a0a", 271590),
+  g("minecraft",         "Minecraft",                "Mine. Build. Survive.",        "Sandbox,Survival",              "pc,ps5,xbox,switch,mobile", "#5fb91a", "#0b1a06", null),
+  g("efootball",         "eFootball",                "Score for the badge.",         "Sports,Football",               "pc,ps5,xbox,mobile",    "#0066cc", "#060e1f", null),
+  g("ea-fc-24",          "EA FC 24",                 "The World's Game.",            "Sports,Football",               "pc,ps5,xbox,switch,mobile", "#00c8ff", "#05121d", null),
+  g("cod-mobile",        "Call of Duty: Mobile",     "Ready up.",                    "FPS,Mobile",                    "mobile",                "#ffcc00", "#1a1403", null),
+  g("cod-warzone",       "Call of Duty: Warzone",    "Drop in. Last one stands.",    "Battle Royale,FPS",             "pc,ps5,xbox",           "#4a90e2", "#060f1a", null),
+  g("fortnite",          "Fortnite",                 "The Island calls.",            "Battle Royale,Shooter",         "pc,ps5,xbox,switch,mobile", "#9d39f6", "#1a0a2a", null),
+  g("pubg",              "PUBG: Battlegrounds",      "Winner winner.",               "Battle Royale",                 "pc,ps5,xbox,mobile",    "#f4a71d", "#1a1203", 578080),
+  g("clash-royale",      "Clash Royale",             "Elixir up, deck ready.",       "Strategy,Card,Mobile",          "mobile",                "#ff3b3b", "#1a0606", null),
+  g("clash-of-clans",    "Clash of Clans",           "Build. Raid. Clan.",           "Strategy,Mobile",               "mobile",                "#ffb800", "#1a1004", null),
+  g("roblox",            "Roblox",                   "Powering imagination.",        "Sandbox,Multiplayer",           "pc,xbox,mobile",        "#d93434", "#1a0606", null),
+  g("among-us",          "Among Us",                 "There's an impostor.",         "Social Deduction,Mobile",       "pc,switch,mobile",      "#ff1f1f", "#120306", null),
+  g("league-of-legends", "League of Legends",        "Welcome to the Rift.",         "MOBA",                          "pc",                    "#c89b3c", "#0a1a2a", null),
+  g("dota-2",            "Dota 2",                   "Are you ready?",               "MOBA",                          "pc",                    "#cc2c2a", "#1a0f0a", 570),
+  g("mobile-legends",    "Mobile Legends: Bang Bang","5v5 MOBA, mobile.",            "MOBA,Mobile",                   "mobile",                "#1b84e5", "#061121", null),
+  g("genshin-impact",    "Genshin Impact",           "Step into Teyvat.",            "ARPG,Gacha",                    "pc,ps5,mobile",         "#f4c430", "#0a1a2e", null),
+  g("apex-legends",      "Apex Legends",             "Legends never die.",           "Battle Royale,FPS",             "pc,ps5,xbox,switch,mobile", "#da292a", "#1a0b0b", 1172470),
+  g("counter-strike-2",  "Counter-Strike 2",         "The next chapter.",            "FPS,Tactical",                  "pc",                    "#f7a500", "#1e1a17", 730),
+  g("honkai-star-rail",  "Honkai: Star Rail",        "Catch the train, Trailblazer.","ARPG,Gacha",                    "pc,ps5,mobile",         "#ff81f6", "#1a0a1a", null),
 ];
 
 export const BY_SLUG: Record<string, GameTheme> = Object.fromEntries(GAME_THEMES.map(x => [x.slug, x]));
@@ -76,6 +76,9 @@ export function themeFor(slug?: string | null): GameTheme | null {
 }
 
 // DiceBear: deterministic programmatic avatars. No stock photos.
-export function diceBearAvatar(seed: string, style: "adventurer" | "pixel-art" | "bottts-neutral" | "notionists-neutral" | "adventurer-neutral" = "adventurer") {
+export function diceBearAvatar(
+  seed: string,
+  style: "adventurer" | "pixel-art" | "bottts-neutral" | "notionists-neutral" | "adventurer-neutral" = "adventurer",
+) {
   return `https://api.dicebear.com/9.x/${style}/svg?seed=${encodeURIComponent(seed)}`;
 }

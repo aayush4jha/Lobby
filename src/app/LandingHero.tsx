@@ -9,7 +9,7 @@ import { Tilt, LiveDot, GridBackground } from "@/components/ui/Hud";
 import { Button } from "@/components/ui/Button";
 import { ArrowRight, Flame, Shield, Zap } from "lucide-react";
 
-const FEATURED = ["elden-ring", "cyberpunk-2077", "counter-strike-2", "helldivers-2", "stardew-valley", "apex-legends", "baldurs-gate-3", "red-dead-redemption-2"];
+const FEATURED = ["valorant", "bgmi", "free-fire", "gta-v", "minecraft", "efootball", "fortnite", "cod-warzone"];
 
 export function LandingHero() {
   const ref = useRef<HTMLDivElement>(null);
