@@ -1,0 +1,399 @@
+// Lobby — Global Gaming Social Network
+// Dev uses SQLite for zero-config. For production, swap provider to "postgresql"
+// and set DATABASE_URL to a Postgres connection string. The schema is designed
+// to work on both; the string-based arrays use comma-joined values so no
+// Postgres-only types are used.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- IDENTITY ----------
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  username      String   @unique
+  passwordHash  String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  profile       Profile?
+
+  posts         Post[]           @relation("UserPosts")
+  comments      Comment[]
+  likes         Like[]
+  bookmarks     Bookmark[]
+
+  followers     Follow[]         @relation("UserFollowers")
+  following     Follow[]         @relation("UserFollowing")
+
+  userGames     UserGame[]
+  userPlatforms UserPlatform[]
+  userInterests UserInterest[]
+
+  communityMemberships CommunityMember[]
+  moderatorOf          CommunityModerator[]
+  ownedCommunities     Community[]       @relation("CommunityOwner")
+
+  sentMessages      Message[]              @relation("SentMessages")
+  conversationLinks ConversationMember[]
+
+  notificationsReceived Notification[] @relation("NotifRecipient")
+  notificationsSent     Notification[] @relation("NotifActor")
+
+  squadRequests SquadRequest[]
+
+  reportsFiled  Report[] @relation("Reporter")
+  blocksMade    Block[]  @relation("Blocker")
+  blocksAgainst Block[]  @relation("Blocked")
+
+  role          String   @default("user") // user | moderator | admin
+
+  @@index([username])
+}
+
+model Profile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  displayName   String
+  bio           String?
+  avatarUrl     String?
+  coverUrl      String?
+  location      String?
+  socialLinks   String?  // JSON-encoded
+  onboarded     Boolean  @default(false)
+  // "player" | "viewer" | "both"
+  audienceType  String   @default("both")
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ---------- GAMES & TAXONOMY ----------
+
+model Game {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  coverUrl    String?
+  description String?
+  genres      String?  // comma-separated for cross-db portability
+  platforms   String?  // comma-separated: pc,ps5,xbox,switch,mobile
+  createdAt   DateTime @default(now())
+
+  userGames   UserGame[]
+  posts       Post[]
+  communities Community[]
+  squadRequests SquadRequest[]
+
+  @@index([slug])
+}
+
+model UserGame {
+  id        String   @id @default(cuid())
+  userId    String
+  gameId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, gameId])
+  @@index([gameId])
+}
+
+model Platform {
+  id    String @id @default(cuid())
+  slug  String @unique // pc, ps5, xbox, switch, mobile
+  name  String
+
+  userPlatforms UserPlatform[]
+}
+
+model UserPlatform {
+  id         String   @id @default(cuid())
+  userId     String
+  platformId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform   Platform @relation(fields: [platformId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platformId])
+}
+
+model Interest {
+  id    String @id @default(cuid())
+  slug  String @unique
+  label String
+
+  userInterests UserInterest[]
+}
+
+model UserInterest {
+  id         String   @id @default(cuid())
+  userId     String
+  interestId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interest   Interest @relation(fields: [interestId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, interestId])
+}
+
+// ---------- SOCIAL GRAPH ----------
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower    User @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker   User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+}
+
+// ---------- CONTENT ----------
+
+model Post {
+  id          String   @id @default(cuid())
+  authorId    String
+  author      User     @relation("UserPosts", fields: [authorId], references: [id], onDelete: Cascade)
+
+  body        String
+  mediaUrl    String?
+  mediaType   String?  // image | video | null
+  gameId      String?
+  game        Game?    @relation(fields: [gameId], references: [id], onDelete: SetNull)
+
+  communityId String?
+  community   Community? @relation(fields: [communityId], references: [id], onDelete: SetNull)
+
+  hashtags    String?  // comma-separated hashtag slugs
+
+  visibility  String   @default("public") // public | followers | private
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  comments    Comment[]
+  likes       Like[]
+  bookmarks   Bookmark[]
+
+  @@index([authorId])
+  @@index([communityId])
+  @@index([createdAt])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  authorId  String
+  parentId  String?
+  body      String
+  createdAt DateTime @default(now())
+
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: SetNull)
+  replies   Comment[] @relation("CommentReplies")
+
+  @@index([postId])
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post      Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post      Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+}
+
+// ---------- COMMUNITIES ----------
+
+model Community {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  iconUrl     String?
+  coverUrl    String?
+  rules       String?
+  isPublic    Boolean  @default(true)
+  gameId      String?
+  game        Game?    @relation(fields: [gameId], references: [id], onDelete: SetNull)
+
+  ownerId     String
+  owner       User     @relation("CommunityOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  members     CommunityMember[]
+  moderators  CommunityModerator[]
+  posts       Post[]
+
+  @@index([slug])
+  @@index([gameId])
+}
+
+model CommunityMember {
+  id          String   @id @default(cuid())
+  communityId String
+  userId      String
+  joinedAt    DateTime @default(now())
+
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([communityId, userId])
+  @@index([userId])
+}
+
+model CommunityModerator {
+  id          String   @id @default(cuid())
+  communityId String
+  userId      String
+  createdAt   DateTime @default(now())
+
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([communityId, userId])
+}
+
+// ---------- MESSAGING ----------
+
+model Conversation {
+  id        String   @id @default(cuid())
+  isGroup   Boolean  @default(false)
+  title     String?
+  createdAt DateTime @default(now())
+
+  members   ConversationMember[]
+  messages  Message[]
+}
+
+model ConversationMember {
+  id             String   @id @default(cuid())
+  conversationId String
+  userId         String
+  joinedAt       DateTime @default(now())
+  lastReadAt     DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String
+  body           String
+  mediaUrl       String?
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+// ---------- NOTIFICATIONS ----------
+
+model Notification {
+  id          String   @id @default(cuid())
+  recipientId String
+  actorId     String?
+  type        String   // follow | like | comment | mention | community_invite | squad_request | message
+  entityId    String?  // post id / community id / squad id, etc.
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  recipient User  @relation("NotifRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor     User? @relation("NotifActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([recipientId, createdAt])
+}
+
+// ---------- SQUAD FINDER ----------
+
+model SquadRequest {
+  id          String   @id @default(cuid())
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  gameId      String?
+  game        Game?    @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  platform    String?
+  region      String?
+  language    String?
+  rank        String?
+  teamSize    Int      @default(2)
+  note        String?
+  openUntil   DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ---------- SAFETY ----------
+
+model Report {
+  id          String   @id @default(cuid())
+  reporterId  String
+  entityType  String   // user | post | comment | community | message
+  entityId    String
+  reason      String
+  status      String   @default("open") // open | reviewed | actioned | dismissed
+  createdAt   DateTime @default(now())
+
+  reporter User @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+}
+
+// ---------- MONETISATION (stub) ----------
+
+model Advertisement {
+  id          String   @id @default(cuid())
+  title       String
+  body        String?
+  mediaUrl    String?
+  ctaUrl      String?
+  advertiser  String
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
